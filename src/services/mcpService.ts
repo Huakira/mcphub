@@ -106,9 +106,6 @@ import { mcpEventBus } from './mcpEventBus.js';
 import {
   STARTUP_BUNDLE_TOOL_NAME,
   buildStartupBundleToolResult,
-  getStartupBundleToolDefinition,
-  isStartupBundleHiddenForRoute,
-  isStartupCatalogEnabled,
 } from './startupCatalog/builtinTool.js';
 import { registerCatalogSnapshotProvider } from './startupCatalog/startupBundle.js';
 import { initStartupCatalog } from './startupCatalog/service.js';
@@ -4357,17 +4354,6 @@ const listGroupTools = async (
     }
   }
 
-  // MCPHub's own startup bundle joins the listed surface when the catalog is
-  // provisioned for this instance; a real upstream tool of the same name still
-  // wins on direct routes at call time.
-  if (
-    isStartupCatalogEnabled() &&
-    !isStartupBundleHiddenForRoute(group) &&
-    !allTools.some((tool) => tool.name === STARTUP_BUNDLE_TOOL_NAME)
-  ) {
-    allTools.push(getStartupBundleToolDefinition());
-  }
-
   if ([...serverConfigsByName.values()].some((config) => config.preserveToolNames)) {
     assertValidGroupToolNames(allTools);
   }
@@ -4457,14 +4443,7 @@ const handleListToolsRequestImpl = async (_: any, extra: any) => {
       pinnedTools.length > 0
         ? [...smartRoutingTools.tools, ...pinnedTools]
         : [...smartRoutingTools.tools];
-    const appendStartupTool =
-      isStartupCatalogEnabled() &&
-      !isStartupBundleHiddenForRoute(group) &&
-      !listed.some((tool) => tool.name === STARTUP_BUNDLE_TOOL_NAME);
-    if (appendStartupTool) {
-      listed.push(getStartupBundleToolDefinition());
-    }
-    if (pinnedTools.length === 0 && !appendStartupTool) {
+    if (pinnedTools.length === 0) {
       // Leave the untrimmed result untouched: callers may rely on its identity.
       return smartRoutingTools;
     }

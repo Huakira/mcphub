@@ -324,6 +324,7 @@ describe('smartRouting config resolution', () => {
         fullSchemaTopN: undefined,
         toolDefinitionFields: ['title', 'annotations'],
         envOverriddenFields: [],
+        extraToolHint: '',
       });
     });
   });
