@@ -20,7 +20,8 @@ import { getBetterAuthRuntimeConfig } from '../services/betterAuthConfig.js';
 
 const dataService: DataService = getDataService();
 
-const TOKEN_EXPIRY = '24h';
+// Dashboard JWT lifetime; TOKEN_EXPIRY env (e.g. 30d) overrides the 24h default.
+const TOKEN_EXPIRY = (process.env.TOKEN_EXPIRY || '24h') as jwt.SignOptions['expiresIn'];
 
 // Login user
 export const login = async (req: Request, res: Response): Promise<void> => {
