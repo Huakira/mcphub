@@ -107,6 +107,7 @@ import {
   STARTUP_BUNDLE_TOOL_NAME,
   buildStartupBundleToolResult,
   getStartupBundleToolDefinition,
+  isStartupBundleHiddenForRoute,
   isStartupCatalogEnabled,
 } from './startupCatalog/builtinTool.js';
 import { registerCatalogSnapshotProvider } from './startupCatalog/startupBundle.js';
@@ -4360,6 +4361,7 @@ const listGroupTools = async (
   // wins on direct routes at call time.
   if (
     isStartupCatalogEnabled() &&
+    !isStartupBundleHiddenForRoute(group) &&
     !allTools.some((tool) => tool.name === STARTUP_BUNDLE_TOOL_NAME)
   ) {
     allTools.push(getStartupBundleToolDefinition());
@@ -4455,7 +4457,9 @@ const handleListToolsRequestImpl = async (_: any, extra: any) => {
         ? [...smartRoutingTools.tools, ...pinnedTools]
         : [...smartRoutingTools.tools];
     const appendStartupTool =
-      isStartupCatalogEnabled() && !listed.some((tool) => tool.name === STARTUP_BUNDLE_TOOL_NAME);
+      isStartupCatalogEnabled() &&
+      !isStartupBundleHiddenForRoute(group) &&
+      !listed.some((tool) => tool.name === STARTUP_BUNDLE_TOOL_NAME);
     if (appendStartupTool) {
       listed.push(getStartupBundleToolDefinition());
     }

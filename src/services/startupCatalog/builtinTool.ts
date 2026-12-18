@@ -22,6 +22,24 @@ export const isStartupCatalogEnabled = (): boolean => {
   );
 };
 
+/**
+ * Routes (group or server names, comma separated) whose tool list must not
+ * show the tool, e.g. STARTUP_BUNDLE_HIDE_ROUTES=webtools. Listing only: the
+ * tool stays callable by name, and /startup is unaffected. Smart routes
+ * ($smart/<group>) match on their group name.
+ */
+export const isStartupBundleHiddenForRoute = (route: string | undefined): boolean => {
+  const hidden = (process.env.STARTUP_BUNDLE_HIDE_ROUTES ?? '')
+    .split(',')
+    .map((name) => name.trim())
+    .filter(Boolean);
+  if (!route || hidden.length === 0) {
+    return false;
+  }
+  const name = route.startsWith('$smart/') ? route.substring(7) : route;
+  return hidden.includes(name);
+};
+
 export const getStartupBundleToolDefinition = (): Tool => ({
   name: STARTUP_BUNDLE_TOOL_NAME,
   title: 'Startup bundle',
